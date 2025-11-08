@@ -1,0 +1,147 @@
+{
+  "name": "Telegram to Notion",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "aca6f107-04da-4e04-9ecf-dfcc5bb851c4",
+      "name": "Telegram Trigger",
+      "webhookId": "2ea60c60-ad5a-4b14-ad9c-8bf5601622a3",
+      "credentials": {
+        "telegramApi": {
+          "id": "AEMmQspudgjcXJBd",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.message.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4e8d79ed-8d71-45fa-b399-2d9c16e8204e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = $input.first().json.data\nconst url = $('Telegram Trigger').first().json.message.text\n\n// Helper to extract via regex\nfunction grab(tag, attr) {\n  const regex = new RegExp(`<${tag}[^>]*${attr}=[\"']([^\"']+)[\"'][^>]*>`, \"i\");\n  const match = html.match(regex);\n  return match ? match[1] : null;\n}\n\nfunction grabMeta(property) {\n  const regex = new RegExp(`<meta[^>]*(name|property)=[\"']${property}[\"'][^>]*content=[\"']([^\"']+)[\"'][^>]*>`, \"i\");\n  const match = html.match(regex);\n  return match ? match[2] : null;\n}\n\n// Extract metadata\nconst title = grab(\"title\", \"\");\nconst ogTitle = grabMeta(\"og:title\") || title;\n\n// Return structured metadata\nreturn [\n  {\n    json: {\n      url,\n      title: ogTitle || title || \"No Title Found\",\n      date_added: new Date().toISOString()\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "5ab3402e-5167-4bbc-96be-3a6543b4dc30",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "2a5cec8f-db7f-8002-9589-d4cc8fe5025d",
+          "mode": "list",
+          "cachedResultName": "Stuff to Read",
+          "cachedResultUrl": "https://www.notion.so/2a5cec8fdb7f80029589d4cc8fe5025d"
+        },
+        "title": "={{ $json.title }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Title|title",
+              "title": "={{ $json.title }}"
+            },
+            {
+              "key": "url|url",
+              "urlValue": "={{ $json.url }}"
+            },
+            {
+              "key": "date|date",
+              "date": "2025-11-08T18:20:55",
+              "timezone": "Asia/Kolkata"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "385122f7-275f-4430-a5c9-9bda70352cbc",
+      "name": "Create a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "0UtZTkuwtsSqaqbS",
+          "name": "Notion account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "38b29d1d-5658-4a0b-b9c5-854786057507",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "99d71d63a9513b1fafa08bf4409b24dd04f67c057e4932ed227fd2d19783018e"
+  },
+  "id": "R6leZqzdomBuonIp",
+  "tags": []
+}
